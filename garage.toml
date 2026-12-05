@@ -1,0 +1,29 @@
+# Configuration Garage (usage LOCAL uniquement : les ports sont lies a 127.0.0.1)
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "lmdb"
+
+# Un seul noeud => pas de replication
+replication_factor = 1
+
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+rpc_secret = "6107c723f2d88cd43f324ea131ae0e17a7ff93197bdc5aa106992ad10c382e27"
+
+# API S3 (utilisee par Strapi)
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "[::]:3900"
+root_domain = ".s3.garage.localhost"
+
+# Acces public en lecture aux fichiers (mode "website", utilise pour afficher/telecharger les documents)
+[s3_web]
+bind_addr = "[::]:3902"
+root_domain = ".web.garage.localhost"
+index = "index.html"
+
+# API d'administration (utilisee par l'interface web Garage)
+[admin]
+api_bind_addr = "[::]:3903"
+admin_token = "UOD5DYZ2UorXg5QvuMnHfTUKRhUyTP9s"
+metrics_token = "nXbZsD6DAWjjRVBRaWK1SMJDl8Bx5PCW"

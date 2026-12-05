@@ -1,0 +1,69 @@
+name: strapi-garage
+
+services:
+  # --- Stockage S3 (Garage) -------------------------------------------------
+  garage:
+    image: dxflrs/garage:v2.0.0
+    container_name: garage
+    restart: unless-stopped
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data   # <- le volume qui contient les documents
+    ports:
+      - "127.0.0.1:3900:3900"   # API S3
+      - "127.0.0.1:3902:3902"   # acces web public aux fichiers
+      - "127.0.0.1:3903:3903"   # API d'admin
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # --- Interface web de Garage ----------------------------------------------
+  garage-webui:
+    image: khairul169/garage-webui:1.1.0
+    container_name: garage-webui
+    restart: unless-stopped
+    depends_on:
+      garage:
+        condition: service_healthy
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+    ports:
+      - "127.0.0.1:3909:3909"
+    environment:
+      API_BASE_URL: "http://garage:3903"
+      S3_ENDPOINT_URL: "http://garage:3900"
+
+  # --- Strapi 5 ---------------------------------------------------------------
+  strapi:
+    build: ./strapi
+    container_name: strapi
+    restart: unless-stopped
+    depends_on:
+      garage:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: "1337"
+      DATABASE_FILENAME: .tmp/data.db
+      STRAPI_TELEMETRY_DISABLED: "true"
+      S3_ENDPOINT: http://garage:3900
+      S3_REGION: garage
+      S3_BUCKET: strapi-uploads
+      S3_PUBLIC_URL: http://strapi-uploads.web.garage.localhost:3902
+    ports:
+      - "1337:1337"
+    volumes:
+      - ./strapi:/opt/app
+      - strapi_node_modules:/opt/app/node_modules
+      - strapi_data:/opt/app/.tmp
+
+volumes:
+  garage_meta:
+  garage_data:
+  strapi_node_modules:
+  strapi_data:

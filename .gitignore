@@ -1,0 +1,8 @@
+.env
+strapi/node_modules
+strapi/.tmp
+strapi/.cache
+strapi/.strapi
+strapi/dist
+strapi/build
+strapi/types
